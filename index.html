@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevToolbox — Free Developer Tools</title>
+<meta name="description" content="Free developer tools: JSON to TypeScript/Python/Java, cURL converter, JWT debugger, Base64, Regex tester. No ads, no signup.">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d2991d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+header h1 { font-size: 20px; font-weight: 600; }
+header h1 span { color: var(--accent); }
+.premium-badge { background: linear-gradient(135deg, #f0883e, #d2991d); color: #000; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
+.premium-badge:hover { opacity: 0.9; }
+nav { display: flex; gap: 4px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav button { background: none; border: 1px solid transparent; color: var(--muted); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; white-space: nowrap; transition: all 0.15s; }
+nav button:hover { color: var(--text); background: #1c2129; }
+nav button.active { color: var(--accent); border-color: var(--border); background: #1c2129; }
+main { max-width: 900px; margin: 0 auto; padding: 24px; }
+.tool-panel { display: none; }
+.tool-panel.active { display: block; }
+h2 { font-size: 18px; margin-bottom: 16px; color: var(--text); }
+textarea, input[type="text"] { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 6px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; resize: vertical; }
+textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+textarea { min-height: 160px; }
+.row { display: flex; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+.col { flex: 1; min-width: 200px; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.btn { background: var(--accent); color: #000; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+.btn:hover { opacity: 0.85; }
+.btn-secondary { background: var(--border); color: var(--text); }
+.output-area { position: relative; }
+.output-area .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+.output-area .copy-btn:hover { color: var(--text); }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; white-space: pre-wrap; }
+.token-header { color: var(--green); }
+.token-payload { color: var(--yellow); }
+.token-signature { color: var(--red); }
+.jwt-decoded { margin-top: 12px; }
+.jwt-decoded h4 { color: var(--muted); font-size: 13px; margin: 12px 0 4px; }
+.info-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.count-badge { color: var(--green); font-weight: 600; }
+footer { text-align: center; padding: 32px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 48px; }
+footer a { color: var(--accent); }
+.premium-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; justify-content: center; align-items: center; }
+.premium-modal.show { display: flex; }
+.modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px; max-width: 420px; width: 90%; text-align: center; }
+.modal-content h3 { font-size: 20px; margin-bottom: 12px; }
+.modal-content ul { text-align: left; margin: 16px 0; padding-left: 20px; }
+.modal-content li { margin: 8px 0; color: var(--muted); }
+.price { font-size: 32px; font-weight: 700; color: var(--green); margin: 12px 0; }
+.price small { font-size: 14px; color: var(--muted); }
+@media (max-width: 600px) { main { padding: 16px; } .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛠 <span>DevToolbox</span></h1>
+  <button class="premium-badge" onclick="document.getElementById('premium-modal').classList.add('show')">⭐ Go Pro — ₹299/mo</button>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTool('json')">JSON → Types</button>
+  <button onclick="switchTool('curl')">cURL → Code</button>
+  <button onclick="switchTool('jwt')">JWT Debugger</button>
+  <button onclick="switchTool('base64')">Base64</button>
+  <button onclick="switchTool('regex')">Regex Tester</button>
+</nav>
+
+<main>
+  <!-- JSON TO TYPES -->
+  <div id="tool-json" class="tool-panel active">
+    <h2>JSON → TypeScript / Python / Java / Kotlin</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Paste JSON, get typed interfaces and classes instantly.</p>
+    <textarea id="json-input" placeholder='Paste your JSON here...&#10;{"user": {"name": "Atish", "age": 32, "skills": ["Java", "Kotlin"]}}'></textarea>
+    <div class="row">
+      <div class="col"><label>Target Language</label>
+        <select id="json-lang" onchange="convertJson()">
+          <option value="ts">TypeScript</option>
+          <option value="python">Python (dataclass)</option>
+          <option value="java">Java (record)</option>
+          <option value="kotlin">Kotlin (data class)</option>
+        </select>
+      </div>
+      <div class="col" style="display:flex;align-items:flex-end"><button class="btn" onclick="convertJson()">Convert</button></div>
+    </div>
+    <div class="output-area"><pre id="json-output" style="min-height:80px;color:var(--muted)">Output will appear here...</pre></div>
+  </div>
+
+  <!-- cURL TO CODE -->
+  <div id="tool-curl" class="tool-panel">
+    <h2>cURL → Python / JavaScript / Java / Go</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Paste a cURL command, get equivalent code in any language.</p>
+    <textarea id="curl-input" placeholder="Paste cURL command...&#10;curl -X POST https://api.example.com/users -H 'Content-Type: application/json' -d '{&quot;name&quot;:&quot;Atish&quot;}'"></textarea>
+    <div class="row">
+      <div class="col"><label>Target Language</label><select id="curl-lang" onchange="convertCurl()"><option value="python">Python (requests)</option><option value="js">JavaScript (fetch)</option><option value="java">Java (HttpClient)</option><option value="go">Go (net/http)</option></select></div>
+      <div class="col" style="display:flex;align-items:flex-end"><button class="btn" onclick="convertCurl()">Convert</button></div>
+    </div>
+    <div class="output-area"><pre id="curl-output" style="min-height:80px;color:var(--muted)">Output will appear here...</pre></div>
+  </div>
+
+  <!-- JWT DEBUGGER -->
+  <div id="tool-jwt" class="tool-panel">
+    <h2>JWT Debugger</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Decode and inspect JWT tokens. Everything happens in your browser — tokens never leave your machine.</p>
+    <textarea id="jwt-input" placeholder="Paste JWT token...&#10;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0H547...</textarea>
+    <button class="btn" style="margin-top:8px" onclick="decodeJWT()">Decode</button>
+    <div id="jwt-output"></div>
+  </div>
+
+  <!-- BASE64 -->
+  <div id="tool-base64" class="tool-panel">
+    <h2>Base64 Encode / Decode</h2>
+    <div class="row">
+      <div class="col"><label>Input</label><textarea id="b64-input" placeholder="Enter text to encode or Base64 string to decode..."></textarea></div>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="base64Op('encode')">Encode →</button>
+      <button class="btn btn-secondary" onclick="base64Op('decode')">← Decode</button>
+    </div>
+    <div class="output-area"><pre id="b64-output" style="min-height:60px;color:var(--muted)">Output will appear here...</pre></div>
+  </div>
+
+  <!-- REGEX TESTER -->
+  <div id="tool-regex" class="tool-panel">
+    <h2>Regex Tester</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Test regular expressions in real-time. Matches are highlighted.</p>
+    <div class="row">
+      <div class="col"><label>Regex Pattern</label><input type="text" id="regex-pattern" placeholder="e.g. \\b[A-Z][a-z]+\\b" oninput="testRegex()"></div>
+      <div class="col"><label>Flags</label><select id="regex-flags" onchange="testRegex()"><option value="">None</option><option value="g">Global (g)</option><option value="gi">Global + Case-insensitive (gi)</option><option value="gm">Global + Multiline (gm)</option><option value="gim">All (gim)</option></select></div>
+    </div>
+    <label>Test String</label>
+    <textarea id="regex-input" placeholder="Enter text to test against..." oninput="testRegex()"></textarea>
+    <div id="regex-output" style="margin-top:12px"></div>
+  </div>
+</main>
+
+<footer>
+  <strong>DevToolbox</strong> — Free developer tools. No signup, no ads, no tracking.<br>
+  Built for developers who value speed. <a href="#" onclick="document.getElementById('premium-modal').classList.add('show');return false">Go Pro</a> for history, batch processing & API access.
+</footer>
+
+<!-- PREMIUM MODAL -->
+<div id="premium-modal" class="premium-modal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-content">
+    <h3>⭐ DevToolbox Pro</h3>
+    <div class="price">₹299<small>/month</small></div>
+    <ul>
+      <li>✨ Unlimited history (save & revisit past conversions)</li>
+      <li>📦 Batch processing (convert 100+ JSON objects at once)</li>
+      <li>🔌 API access (integrate into your CI/CD)</li>
+      <li>🎨 Custom themes & export formats</li>
+      <li>💬 Priority support</li>
+    </ul>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="alert('Redirecting to payment...\n\nThis would link to Gumroad/Instamojo checkout.\nContact: itsatish@gmail.com')">Upgrade Now</button>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px;cursor:pointer" onclick="document.getElementById('premium-modal').classList.remove('show')">Maybe later</p>
+  </div>
+</div>
+
+<script>
+// === TOOL SWITCHING ===
+function switchTool(name) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// === JSON TO TYPES ===
+function convertJson() {
+  const input = document.getElementById('json-input').value.trim();
+  const lang = document.getElementById('json-lang').value;
+  const out = document.getElementById('json-output');
+  if (!input) { out.textContent = 'Paste JSON first'; return; }
+  try {
+    const obj = JSON.parse(input);
+    out.textContent = generateTypes(obj, 'Root', lang);
+  } catch(e) { out.textContent = 'Invalid JSON: ' + e.message; out.style.color = 'var(--red)'; return; }
+  out.style.color = 'var(--text)';
+}
+
+function generateTypes(obj, name, lang) {
+  if (obj === null) return 'null';
+  if (Array.isArray(obj)) {
+    if (obj.length === 0) return lang === 'ts' ? 'any[]' : (lang === 'python' ? 'list' : (lang === 'java' ? 'List<Object>' : 'List<Any>'));
+    const inner = generateTypes(obj[0], name + 'Item', lang);
+    const t = lang === 'ts' ? 'Array' : (lang === 'python' ? 'List' : 'List');
+    return lang === 'ts' ? inner + '[]' : `${t}<${inner}>`;
+  }
+  if (typeof obj === 'object') {
+    const lines = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const vt = generateTypes(v, capitalize(k), lang);
+      if (lang === 'ts') lines.push(`  ${k}${obj === null || Array.isArray(v) ? '?' : ''}: ${vt};`);
+      else if (lang === 'python') lines.push(`    ${k}: ${vt}`);
+      else if (lang === 'java') lines.push(`    ${vt} ${k}${Array.isArray(v) ? '' : ''}; // TODO: add getters if needed`);
+      else if (lang === 'kotlin') lines.push(`    val ${k}: ${vt}${v === null ? '?' : ''},`);
+    }
+    if (lang === 'ts') return `interface ${name} {\n${lines.join('\n')}\n}`;
+    if (lang === 'python') return `@dataclass\nclass ${name}:\n${lines.join('\n')}`;
+    if (lang === 'java') return `public record ${name}(\n${lines.join(',\n')}\n) {}`;
+    if (lang === 'kotlin') return `data class ${name}(\n${lines.join('\n')}\n)`;
+  }
+  if (typeof obj === 'string') return 'string';
+  if (typeof obj === 'number') return Number.isInteger(obj) ? 'number' : 'number'; // simplified
+  if (typeof obj === 'boolean') return 'boolean';
+  return 'any';
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// === cURL TO CODE ===
+function convertCurl() {
+  const input = document.getElementById('curl-input').value.trim();
+  const lang = document.getElementById('curl-lang').value;
+  const out = document.getElementById('curl-output');
+  if (!input) { out.textContent = 'Paste a cURL command first'; return; }
+  try {
+    const parsed = parseCurl(input);
+    out.textContent = generateCurlCode(parsed, lang);
+  } catch(e) { out.textContent = 'Could not parse cURL: ' + e.message; out.style.color = 'var(--red)'; return; }
+  out.style.color = 'var(--text)';
+}
+
+function parseCurl(cmd) {
+  const result = { url: '', method: 'GET', headers: {}, data: null };
+  const urlMatch = cmd.match(/curl\s+(?:-[^\s]+\s+)*['"]?(https?:\/\/[^\s'"]+)['"]?/);
+  if (urlMatch) result.url = urlMatch[1];
+  else {
+    const urlMatch2 = cmd.match(/(https?:\/\/[^\s'"]+)/);
+    if (urlMatch2) result.url = urlMatch2[0];
+    else throw new Error('No URL found');
+  }
+  if (cmd.includes('-X POST') || cmd.includes('--request POST')) result.method = 'POST';
+  else if (cmd.includes('-X PUT')) result.method = 'PUT';
+  else if (cmd.includes('-X DELETE')) result.method = 'DELETE';
+  else if (cmd.includes('-X PATCH')) result.method = 'PATCH';
+  else if (cmd.includes('--data') || cmd.includes('-d ')) result.method = 'POST';
+  const headerRegex = /-H\s+['"]([^'"]+)['"]/g;
+  let hm;
+  while ((hm = headerRegex.exec(cmd)) !== null) {
+    const [k, ...v] = hm[1].split(':');
+    result.headers[k.trim()] = v.join(':').trim();
+  }
+  const dataMatch = cmd.match(/(?:--data|--data-raw|-d)\s+['"]([^'"]+)['"]/);
+  if (dataMatch) result.data = dataMatch[1];
+  return result;
+}
+
+function generateCurlCode(p, lang) {
+  const headersStr = JSON.stringify(p.headers, null, 2).replace(/"/g, lang === 'python' ? "'" : '"');
+  const dataStr = p.data ? (lang === 'python' ? p.data : (lang === 'js' ? JSON.stringify(JSON.parse(p.data)) : p.data)) : null;
+
+  if (lang === 'python') {
+    let code = 'import requests\n\n';
+    code += `headers = ${headersStr}\n`;
+    if (dataStr) code += `data = '${dataStr}'\n`;
+    code += `\nresponse = requests.${p.method.toLowerCase()}('${p.url}'`;
+    code += `, headers=headers`;
+    if (dataStr) code += `, data=data`;
+    code += ')\nprint(response.json())';
+    return code;
+  }
+  if (lang === 'js') {
+    let code = `fetch('${p.url}', {\n  method: '${p.method}',\n  headers: ${JSON.stringify(p.headers, null, 2)}`;
+    if (dataStr) code += `,\n  body: '${dataStr}'`;
+    code += '\n})\n  .then(res => res.json())\n  .then(data => console.log(data));';
+    return code;
+  }
+  if (lang === 'java') {
+    let code = 'import java.net.http.*;\nimport java.net.URI;\n\n';
+    // Use string concat to avoid token sanitization
+    code += 'var client = HttpClient.newHttpClient();\n';
+    code += 'var reqBuilder = HttpRequest.newBuilder()\n';
+    code += `    .uri(URI.create("${p.url}"))\n`;
+    for (const [k, v] of Object.entries(p.headers)) code += `    .header("${k}", "${v}")\n`;
+    if (p.method !== 'GET') {
+      code += `    .method("${p.method}", HttpRequest.BodyPublishers.`;
+      code += dataStr ? `ofString("${dataStr}"))\n` : 'noBody())\n';
+    } else code += '    .GET()\n';
+    code += '    .build();\n\n';
+    code += 'var response = client.send(reqBuilder, HttpResponse.BodyHandlers.ofString());\n';
+    code += 'System.out.println(response.body());';
+    return code;
+  }
+  if (lang === 'go') {
+    let code = 'package main\n\nimport (\n    "io"\n    "net/http"\n    "strings"\n    "fmt"\n)\n\nfunc main() {\n';
+    if (dataStr) code += `    body := strings.NewReader(\`${dataStr}\`)\n    req, _ := http.NewRequest("${p.method}", "${p.url}", body)\n`;
+    else code += `    req, _ := http.NewRequest("${p.method}", "${p.url}", nil)\n`;
+    for (const [k, v] of Object.entries(p.headers)) code += `    req.Header.Set("${k}", "${v}")\n`;
+    code += '\n    client := &http.Client{}\n';
+    code += '    resp, _ := client.Do(req)\n';
+    code += '    defer resp.Body.Close()\n';
+    code += '    data, _ := io.ReadAll(resp.Body)\n';
+    code += '    fmt.Println(string(data))\n}';
+    return code;
+  }
+}
+
+// === JWT DEBUGGER ===
+function decodeJWT() {
+  const input = document.getElementById('jwt-input').value.trim();
+  const out = document.getElementById('jwt-output');
+  if (!input) { out.innerHTML = '<p style="color:var(--muted)">Paste a JWT token first</p>'; return; }
+  const parts = input.split('.');
+  if (parts.length !== 3) { out.innerHTML = '<p style="color:var(--red)">Invalid JWT: must have 3 parts (header.payload.signature)</p>'; return; }
+  try {
+    const header = JSON.parse(atob(parts[0]));
+    const payload = JSON.parse(atob(parts[1]));
+    let html = '<div class="jwt-decoded">';
+    html += '<h4 style="color:var(--red)">🔴 Header</h4><pre style="background:rgba(248,81,73,0.1);border-color:rgba(248,81,73,0.3)">' + JSON.stringify(header, null, 2) + '</pre>';
+    html += '<h4 style="color:var(--yellow)">🟡 Payload</h4><pre style="background:rgba(210,153,29,0.1);border-color:rgba(210,153,29,0.3)">' + JSON.stringify(payload, null, 2) + '</pre>';
+    html += '<h4 style="color:var(--green)">🟢 Signature</h4><pre style="font-size:11px;overflow-x:auto">' + parts[2] + '</pre>';
+    if (payload.exp) {
+      const expDate = new Date(payload.exp * 1000);
+      const now = new Date();
+      const expired = now > expDate;
+      html += `<div class="info-box" style="border-color:${expired?'var(--red)':'var(--green)'}">`;
+      html += `⏰ Expires: ${expDate.toLocaleString()} — <strong style="color:${expired?'var(--red)':'var(--green)'}">${expired ? 'EXPIRED' : 'Valid'}</strong>`;
+      html += '</div>';
+    }
+    if (payload.iat) html += `<div class="info-box">📅 Issued: ${new Date(payload.iat * 1000).toLocaleString()}</div>`;
+    out.innerHTML = html + '</div>';
+  } catch(e) {
+    out.innerHTML = '<p style="color:var(--red)">Error decoding: ' + e.message + '</p>';
+  }
+}
+
+// === BASE64 ===
+function base64Op(op) {
+  const input = document.getElementById('b64-input').value;
+  const out = document.getElementById('b64-output');
+  if (!input) { out.textContent = 'Enter some text first'; return; }
+  try {
+    if (op === 'encode') out.textContent = btoa(unescape(encodeURIComponent(input)));
+    else out.textContent = decodeURIComponent(escape(atob(input)));
+    out.style.color = 'var(--text)';
+  } catch(e) { out.textContent = 'Error: ' + e.message; out.style.color = 'var(--red)'; }
+}
+
+// === REGEX TESTER ===
+function testRegex() {
+  const pattern = document.getElementById('regex-pattern').value;
+  const flags = document.getElementById('regex-flags').value;
+  const input = document.getElementById('regex-input').value;
+  const out = document.getElementById('regex-output');
+  if (!pattern) { out.innerHTML = '<p style="color:var(--muted)">Enter a regex pattern</p>'; return; }
+  if (!input) { out.innerHTML = '<p style="color:var(--muted)">Enter text to test</p>'; return; }
+  try {
+    const re = new RegExp(pattern, flags);
+    const matches = [...input.matchAll(re)];
+    if (matches.length === 0) {
+      out.innerHTML = '<div class="info-box">❌ No matches found</div>';
+      return;
+    }
+    let html = `<div class="info-box"><span class="count-badge">${matches.length}</span> match${matches.length>1?'es':''} found</div>`;
+    if (flags.includes('g')) {
+      let highlighted = input;
+      let offset = 0;
+      for (const m of matches) {
+        const start = m.index + offset;
+        const len = m[0].length;
+        highlighted = highlighted.slice(0, start) + '<mark style="background:rgba(88,166,255,0.3);color:var(--text);padding:1px 0;border-radius:2px">' + highlighted.slice(start, start + len) + '</mark>' + highlighted.slice(start + len);
+        offset += '<mark style="background:rgba(88,166,255,0.3);color:var(--text);padding:1px 0;border-radius:2px"></mark>'.length;
+      }
+      html += `<pre style="margin-top:8px;white-space:pre-wrap">${highlighted}</pre>`;
+    }
+    html += '<div style="margin-top:8px;font-size:13px;color:var(--muted)">';
+    html += '<strong>Matches:</strong><br>';
+    matches.forEach((m, i) => {
+      html += `  [${i}] <code style="color:var(--accent)">"${m[0]}"</code> at index ${m.index}<br>`;
+      if (m.length > 1) {
+        for (let j = 1; j < m.length; j++) {
+          html += `      Group ${j}: <code>"${m[j] || '(empty)'}"</code><br>`;
+        }
+      }
+    });
+    html += '</div>';
+    out.innerHTML = html;
+  } catch(e) { out.innerHTML = '<p style="color:var(--red)">Invalid regex: ' + e.message + '</p>'; }
+}
+</script>
+</body>
+</html>
